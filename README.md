@@ -1,479 +1,491 @@
-# [React Page Maker](https://www.npmjs.com/package/react-page-maker)
+# React Page Maker
+
 [![npm version](https://badge.fury.io/js/react-page-maker.svg)](https://badge.fury.io/js/react-page-maker)
 ![npm bundle size](https://img.shields.io/bundlephobia/min/react-page-maker?color=%234EC827)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/fe14e498-5511-47a3-993c-6d0131568134/deploy-status)](https://app.netlify.com/sites/example-react-page-make/deploys)
 
-React-page-maker, A drag-drop featured lib which will help you to build the page layout and generate the markup or JSON out of it. You can store this JSON at server side or anywhere based on your requirement and use it later for Preview.
+A flexible React library for building drag-and-drop page builders and layout editors. Create custom dashboards, form builders, or any layout-based application with ease.
 
-Library is designed in such a way that you will get enough flexibility in terms of defining any type of elements/layout which you are going to use throughout the application.
+## Features
 
-If you are building custom layout builder/dashboard then probably you are in the right place! :)
+- 🎯 **Drag & Drop Interface** - Intuitive drag-and-drop functionality out of the box
+- 🧩 **Flexible Components** - Define custom elements and layouts to match your needs
+- 💾 **State Management** - Export layouts as JSON for storage and later use
+- 🎨 **Customizable** - Full control over element appearance and behavior
+- 📱 **Nested Layouts** - Support for complex nested structures with multiple dropzones
+- 🗑️ **Trash Component** - Built-in delete functionality
+- 👁️ **Preview Mode** - Render final output without editing capabilities
 
+## Installation
 
-# Install #
-```shell
+```bash
 npm install --save react-page-maker
 ```
 
+## Quick Start
+
 [![Demo](https://img.youtube.com/vi/2yzeqrZA5v0/0.jpg)](https://example-react-page-make.netlify.com/)
 
-# How to use #
-1. Define the type of elements
-2. Create and Register elements/layouts
-3. Render Palette and Canvas
-4. [Working example](https://example-react-page-make.netlify.com/) - [Git repo](https://github.com/keermanish/example-react-page-maker.git)
+**[Live Demo](https://example-react-page-make.netlify.com/)** | **[Example Repository](https://github.com/keermanish/example-react-page-maker.git)**
 
+## Usage Guide
 
-## Define the type of elements ##
-  - Every element/layout has mandatory `type` property. Based on type we decide what component to load for that element/layout.
-    ```Javascript
-    // Const.js
-    export const elements = {
-      TEXTBOX: 'TEXTBOX',
-      LAYOUT_GRID_1_2: 'LAYOUT_GRID_1_2'
-    };
-    ```
+### 1. Define Element Types
 
-## Create and Register elements/Layouts ##
-  - ### Create element ###
+Create constants for your element types:
 
-    Every Elements should have three versions defined.
-    - palette version
-    - canvas version
-    - preview version
+```javascript
+// constants.js
+export const elements = {
+  TEXTBOX: 'TEXTBOX',
+  LAYOUT_GRID_1_2: 'LAYOUT_GRID_1_2'
+};
+```
 
-    In palette and canvas version element should have drag feature which can be achieved through `Draggable` component.
+### 2. Create Elements
 
-    ```Javascript
-    // DraggableTextbox.js
-    import React from 'react';
-    import PropTypes from 'prop-types';
-    import { FormGroup, Input, Label } from 'reactstrap';
-    import { Draggable } from 'react-page-maker'; // to give drag behaviour
+Each element needs three versions: **palette**, **canvas**, and **preview**.
 
-    const DraggableTextbox = (props) => {
-      // `showBasicContent` is default prop passed by `Palette` component
-      const { showBasicContent, showPreview, name } = props;
+#### Basic Element Example
 
-      if (showBasicContent) { // palette version - content to be shown in palette list
-        return (
-          <Draggable {...props}>
-            <span>{name}</span>
-          </Draggable>
-        );
-      }
+```javascript
+import React from 'react';
+import PropTypes from 'prop-types';
+import { FormGroup, Input, Label } from 'reactstrap';
+import { Draggable } from 'react-page-maker';
 
-      if (showPreview) { // preview version - content to be shown in preview mode - end result, no need of `Draggable`
-        return (
-          <FormGroup>
-            <Label>{name}</Label>
-            <Input type="text" />
-          </FormGroup>
-        );
-      }
+const DraggableTextbox = (props) => {
+  const { showBasicContent, showPreview, name } = props;
 
-      return ( // canvas version - content to be shown in canvas
-        <Draggable {...props}>
-          <FormGroup>
-            <Label>{name}</Label>
-            <Input type="text" placeholder="Type here" />
-          </FormGroup>
-        </Draggable>
-      );
-    };
-
-    DraggableTextbox.propTypes = {
-      name: PropTypes.string,
-      showBasicContent: PropTypes.bool
-    };
-
-    export default DraggableTextbox;
-
-    ```
-    Based on `showBasicContent` prop you can manage what content to be shown in Canvas and Palette. This is _default_ prop which will be available for all palette elements.
-
-    **Note**- For drag behaviour, wrap the element with `Draggable` component and make sure all props gets passed to it.
-
-  - ### Create Layout (If you want more complex/nested structure) ###
-
-    Here the steps are very similar to element, after all layouts are also one type of element but the only difference is that they have some dropzone wherein you can drop a elements to form the page structure. To create such dropezon we have `Dropzone` component. Layout can have one or many dropzones but make sure each dropzone has unique identifier.
-
-    ```Javascript
-      // DraggableGrid_1_2.js
-      import { Draggable, Dropzone } from 'react-page-maker';
-
-      const DragItemGridLayout = (props) => {
-        // make sure you are passing `dropzoneProps` prop to dropzone
-        const { showBasicContent, showPreview, dropzoneProps, childNode, ...rest } = props;
-
-        if (showBasicContent) { // content to be shown in palette
-          return (
-            <Draggable {...props} >
-              <span>{ rest.name }</span>
-            </Draggable>
-          );
-        }
-
-        if (showPreview) { // content to be shown in preview mode - end result
-          return (
-            <Row className="row">
-              <Col sm="6">
-                {childNode['canvas-1-1'] && childNode['canvas-1-1'].map(e => e)}
-              </Col>
-              <Col sm="6">
-                {childNode['canvas-1-2'] && childNode['canvas-1-2'].map(e => e)}
-              </Col>
-            </Row>
-          )
-        }
-
-        return ( // content to be shown in canvas
-          <Draggable {...props} >
-            <span>{ rest.name }</span>
-            <div className="grid-layout">
-              <div className="row">
-                <div className="col-sm-6">
-                  <Dropzone {...dropzoneProps} id="canvas-1-1" />
-                </div>
-                <div className="col-sm-6">
-                  <Dropzone {...dropzoneProps} id="canvas-1-2" />
-                </div>
-              </div>
-            </div>
-          </Draggable>
-        );
-      };
-    ```
-    **Note** -
-      - Provide `id` and `dropzoneProps` to every dropzone
-      - `dropzoneProps` is by default available under props
-
-
-  - ### Register Elements ###
-    ```Javascript
-    import { registerPaletteElements } from 'react-page-maker';
-
-    // pass array of elements which we want to use across
-    registerPaletteElements([{
-      type: elements.TEXTBOX, // import from const.js
-      component: DraggableTextbox // import from DraggableTextbox.js
-    }, {
-      type: elements.LAYOUT_GRID_1_2,
-      component: DragItemGridLayoutR1C2 // import from DraggableGrid_1_2.js
-    }]);
-    ```
-    After this step, the application will be aware what type of elements we have and based on this types we can create as many fields required.
-    e.g. from `elements.TEXTBOX` we can create any text field (First Name, Last Name, etc.)
-
-    **Note** - Call `registerPaletteElements` function before you render palette. e.g. Inside `constructor` or `componentWillMount`
-
-## Render Palette and Canvas ##
-
-  Pass list of elements which we need to show inside palette (since not every time we will be using all elements).
-
-  ```Javascript
-  import { Palette, Canvas } from 'react-page-maker';
-
-  class PageConfigurator extends Component {
-    constructor(props) {
-      super(props);
-      this.registerPaletteElements();
-    }
-
-    registerPaletteElements = () => {
-      registerPaletteElements([{ // <-- registered palette elements
-        type: elements.TEXTBOX,
-        component: DraggableTextbox
-      }, {
-        type: elements.LAYOUT_GRID_1_2,
-        component: DragItemGridLayoutR1C2
-      }]);
-    }
-
-    paletteElements = [{ // <-- palette elements to be shown
-      id: 'f1', // make sure ID is unique
-      name: 'Input Field',
-      type: elements.TEXTBOX
-    }, {
-      id: 'g1',
-      name: 'Two Dropzones',
-      type: elements.LAYOUT_GRID_1_2
-    }]
-
-    render() {
-      return (
-        <div className="container-fluid">
-          <div className="row">
-            <div className="col-sm-8 canvas-wrapper">
-              <Canvas />
-            </div>
-            <div className="col-sm-4 palette-wrapper">
-              <Palette paletteElements={this.paletteElements} />
-            </div>
-          </div>
-        </div>
-      );
-    }
+  // Palette version - shown in the palette sidebar
+  if (showBasicContent) {
+    return (
+      <Draggable {...props}>
+        <span>{name}</span>
+      </Draggable>
+    );
   }
 
-  export default PageConfigurator;
-  ```
+  // Preview version - final rendered output
+  if (showPreview) {
+    return (
+      <FormGroup>
+        <Label>{name}</Label>
+        <Input type="text" />
+      </FormGroup>
+    );
+  }
 
-  **Note** - Make sure every palette elements has unique ID.
+  // Canvas version - editable version on canvas
+  return (
+    <Draggable {...props}>
+      <FormGroup>
+        <Label>{name}</Label>
+        <Input type="text" placeholder="Type here" />
+      </FormGroup>
+    </Draggable>
+  );
+};
 
-  By now, you would be able to see Canvas and Palette (with those provided elements).
+DraggableTextbox.propTypes = {
+  name: PropTypes.string,
+  showBasicContent: PropTypes.bool,
+  showPreview: PropTypes.bool
+};
 
+export default DraggableTextbox;
+```
 
-## Components ##
+#### Layout Element Example
 
-- ### Draggable ###
+Layouts contain dropzones where other elements can be placed:
 
-  | Prop        | Type           | Description  |
-  | ------------- |:-------------:| -----|
-  | id      | String | ID of an element |
-  | name      | String | Name of an element |
-  | draggable      | Boolean | Manage element drag behaviour, default is true |
-  | type      | String      |   Defines type of an element  |
-  | payload | Object      |    Any custom data that you want to pass |
+```javascript
+import React from 'react';
+import { Row, Col } from 'reactstrap';
+import { Draggable, Dropzone } from 'react-page-maker';
 
-- ### Palette ###
+const DraggableGrid_1_2 = (props) => {
+  const { showBasicContent, showPreview, dropzoneProps, childNode, ...rest } = props;
 
-  | Prop        | Type           | Description  |
-  | ------------- |:-------------:| -----|
-  | paletteElements      | Array | Array of element(Object) to be shown inside palette |
+  // Palette version
+  if (showBasicContent) {
+    return (
+      <Draggable {...props}>
+        <span>{rest.name}</span>
+      </Draggable>
+    );
+  }
 
-- ### Dropzone ###
+  // Preview version
+  if (showPreview) {
+    return (
+      <Row className="row">
+        <Col sm="6">
+          {childNode['canvas-1-1'] && childNode['canvas-1-1'].map(e => e)}
+        </Col>
+        <Col sm="6">
+          {childNode['canvas-1-2'] && childNode['canvas-1-2'].map(e => e)}
+        </Col>
+      </Row>
+    );
+  }
 
-  | Prop        | Type           | Description  |
-  | ------------- |:-------------:| -----|
-  | id      | String | ID of a dropzone |
-  | capacity      | Number | Maximum number of elements dropzone can maintain  |
-  | allowHorizontal      | Bool | Allow horizontal drop, default is vertical  |
-  | initialElements      | Array | Array of element(Object) to be prepopulate inside dropzone, here format will be similar to palette elements |
-  | placeholder      | String | Text to be shown when dropzone is emepty. Default value is `Drop Here.` |
-  | onDrop      | Function | function gets triggered once element got dropped |
-  | onElementMove      | Function | Function get called when we try to move the element from one dropzone to another |
-
-
-    ```Javascript
-    /*
-     * function gets triggered once element got dropped
-     * @param {Object} data - It holds element information
-     * @param {Function} cb - A callback function, which helps to decide whether to add element or not.
-     * if data is valid then call cb function to proceed else return false.
-     * @param {Number} dropIndex - Position where element getting dropped
-     * @param {Array} currentElements - Current elements which canvas holds
-     * @returns {cb/Boolean}
-     */
-    _onDrop = (data, cb, { dropIndex, currentElements }) => {
-      //In order to mock user input I'm using `window.prompt`
-      // in actual scenario we can add some async call to fetch data
-      const name = window.prompt('Enter name of field');
-      const id = window.prompt('Enter id of field');
-
-      const result = cb({
-        ...data,
-        name: name || data.name,
-        id: id || data.id
-      });
-    }
-
-    /**
-    * Function get called when we try to move the element from one dropzone to another
-    * @param {Object} elementMoved - Data of element which has been moved
-    * @returns {Boolean}
-    */
-    _onElementMove = (elementMoved) => (true);
-
-    <Dropzone
-      id="d1"
-      capacity={4}
-      initialElements={[]}
-      placeholder="Drop Here"
-      onDrop={this._onDrop}
-      onElementMove={this._onElementMove}
-      {...dropzoneProps}
-    />
-    ```
-
-    **Note** - If is there any situation where you need to update the dropzone state manually then you can use `dangerouslySetElements` function, this gives you direct access to dropzone state. May be you can refer `state.updateElement|state.removeElement` API if that fulfills your requirement.
-
-    ```Javascript
-      onSomeAction = () => {
-        // Note - make sure you are passing valid data else state service may break
-
-        // 1 - pass an array if you are just going to reset the dropzone
-        const current = this.currentDropzone.current;
-        current && current.dangerouslySetElements([element1, element2]);
-        // element type should be similar to what you are passing in palette
-
-        // or
-
-        // 2 - pass a function which will give you the current elements that dropzone holds, and then you can make necessary tweaks
-        const current = this.currentDropzone.current;
-        current && current.dangerouslySetElements((currentElements) => currentElements
-          .map(doSomeTweaks));
-      }
-
-      <Dropzone
-        ref={this.currentDropzone}
-        {...requiredProps}
-      />
-    ```
-
-- ### Canvas ###
-
-  This is a top level dropzone element from where we actually starts drag-drop. `Canvas` is extended version of `Dropzone` with some default properties (e.g. `ID`) defined.
-
-- ### Trash ###
-
-  You can use this component to have feature of trash/delete box. Once element dropped inside Trash then it gets removed from canvas and state.
-
-  | Prop        | Type           | Description  |
-  | ------------- |:-------------:| -----|
-  | onBeforeTrash      | function | cb which invoke just before element being trashed |
-  | onAfterTrash      | function | cb which invoke after element is trashed |
-
-  **Syntax**
-    ```Javascript
-    /**
-      * Function get trigger just before element getting trashed
-      * @param {Object} elementToBeTrashed - Data of element which is going to be trashed
-      * @returns {Boolean}
-      */
-      _onBeforeTrash = (elementToBeTrashed) => {
-        return true;
-      }
-
-      /**
-      * Success function which gets triggered once element has been trashed
-      */
-      _onAfterTrash = () => {
-        console.log('Updated state', state.getState());
-      }
-
-      <Trash onBeforeTrash={this._onBeforeTrash} onAfterTrash={this._onAfterTrash} />
-    ```
-
-- ### Preview ###
-
-  Use this component to show the preview version of current state (End Output or markup). Make sure every draggable elements is returning something on `showPreview`
-
-  **Syntax**
-    ```Javascript
-    /* how to use */
-    <Preview />
-
-    /* OR - for more layout flexibility */
-    <Preview>
-      {
-        ({ children }) => (
-          <div>
-            Custom Layout
-            {children}
+  // Canvas version with dropzones
+  return (
+    <Draggable {...props}>
+      <span>{rest.name}</span>
+      <div className="grid-layout">
+        <div className="row">
+          <div className="col-sm-6">
+            <Dropzone {...dropzoneProps} id="canvas-1-1" />
           </div>
-        )
+          <div className="col-sm-6">
+            <Dropzone {...dropzoneProps} id="canvas-1-2" />
+          </div>
+        </div>
+      </div>
+    </Draggable>
+  );
+};
+
+export default DraggableGrid_1_2;
+```
+
+### 3. Register Elements
+
+Register your elements before rendering the palette:
+
+```javascript
+import { registerPaletteElements } from 'react-page-maker';
+import { elements } from './constants';
+import DraggableTextbox from './DraggableTextbox';
+import DraggableGrid_1_2 from './DraggableGrid_1_2';
+
+registerPaletteElements([
+  {
+    type: elements.TEXTBOX,
+    component: DraggableTextbox
+  },
+  {
+    type: elements.LAYOUT_GRID_1_2,
+    component: DraggableGrid_1_2
+  }
+]);
+```
+
+### 4. Render Palette and Canvas
+
+```javascript
+import React, { Component } from 'react';
+import { Palette, Canvas, registerPaletteElements } from 'react-page-maker';
+import { elements } from './constants';
+
+class PageConfigurator extends Component {
+  constructor(props) {
+    super(props);
+    this.registerPaletteElements();
+  }
+
+  registerPaletteElements = () => {
+    registerPaletteElements([
+      {
+        type: elements.TEXTBOX,
+        component: DraggableTextbox
+      },
+      {
+        type: elements.LAYOUT_GRID_1_2,
+        component: DraggableGrid_1_2
       }
-    </Preview>
-    ```
+    ]);
+  }
 
-    **Note** - Refer [Create and Register elements/layouts](#create-and-register-elementslayouts) section to know how we define preview version inside draggable element/layout.
+  paletteElements = [
+    {
+      id: 'f1', // Must be unique
+      name: 'Input Field',
+      type: elements.TEXTBOX
+    },
+    {
+      id: 'g1',
+      name: 'Two Column Layout',
+      type: elements.LAYOUT_GRID_1_2
+    }
+  ];
 
-## API ##
+  render() {
+    return (
+      <div className="container-fluid">
+        <div className="row">
+          <div className="col-sm-8 canvas-wrapper">
+            <Canvas />
+          </div>
+          <div className="col-sm-4 palette-wrapper">
+            <Palette paletteElements={this.paletteElements} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
 
-## State ##
+export default PageConfigurator;
+```
 
-  It provide access to the state object which holds all the meta data.
+## API Reference
 
-  | Prop        | Type           | Description  |
-  | ------------- |:-------------:| -----|
-  | getState      | function | returns current state of canvas |
-  | getStorableState      | function | returns current state which can be stored at servers side for future use |
-  | clearState      | function | flush current state |
-  | getElementParent      | function | returns parent layout element |
-  | getElement      | function | returns details of element |
-  | removeElement      | function | remove element from tree |
-  | updateElement      | function | update specific element |
-  | addEventListener      | function | to add event, supported events `change, flush, removeElement, updateElement` |
-  | removeEventListener      | function | to remove event, pass proper event cb |
+### Components
 
-  - **Syntax**
+#### `<Draggable>`
 
-    ```Javascript
-    import { state } from 'react-page-maker';
+Wrapper component that provides drag functionality to elements.
 
-    /* Function to get current state of the canvas */
-    state.getState();
+| Prop | Type | Description |
+|------|------|-------------|
+| `id` | String | Unique identifier for the element |
+| `name` | String | Display name of the element |
+| `draggable` | Boolean | Enable/disable dragging (default: `true`) |
+| `type` | String | Element type identifier |
+| `payload` | Object | Custom data to attach to the element |
 
-    /* Function to get current state of the canvas which can be parsed to string with help of  `JSON.stringfy` and later we can store it at server side */
-    state.getStorableState();
+#### `<Palette>`
 
-    /**
-     * function to return parent of element
-     * @param {string} dropzoneID - every elements gets dropzoneID under props
-     * @param {string} parentID - every elements gets parentID under props
-     * @returns {Object} layout element
-    */
-    state.getElementParent(dropzoneID, parentID);
+Container for available elements that can be dragged onto the canvas.
 
-    /**
-     * function to return element details
-     * @param {string} elementID - every elements gets id under props
-     * @param {string} dropzoneID - every elements gets dropzoneID under props
-     * @param {string} parentID - every elements gets parentID under props
-     * @returns {Object} element
-    */
-    state.getElement(elementID, dropzoneID, parentID);
+| Prop | Type | Description |
+|------|------|-------------|
+| `paletteElements` | Array | Array of element objects to display |
 
-    /**
-     * function to remove element from tree
-     * @param {string} elementID - every elements gets id under props
-     * @param {string} dropzoneID - every elements gets dropzoneID under props
-     * @param {string} parentID - every elements gets parentID under props
-     * @param {function} cb - success callback function
-     * @returns {Boolean}
-    */
-    state.removeElement(elementID, dropzoneID, parentID, cb);
+#### `<Dropzone>`
 
-    /**
-     * function to update an element details, you can update name, type, payload properties
-     * @param {string} elementID - every elements gets id under props
-     * @param {string} dropzoneID - every elements gets dropzoneID under props
-     * @param {string} parentID - every elements gets parentID under props
-     * @param {Object} newData - value that needs to be set, { name, type, payload }
-     * @param {function} cb - success callback function
-     * @returns {Boolean}
-    */
-    state.updateElement(elementID, dropzoneID, parentID, newData, cb);
+Area where elements can be dropped.
 
-    /**
-    * Function to flush canvas/current state
-    * @param {Function} cb - success call back, function gets triggered once canvas is flushed
-    */
-    state.clearState(() => {
-      console.log('Canvas has been flushed successfully')
-    });
+| Prop | Type | Description |
+|------|------|-------------|
+| `id` | String | Unique identifier for the dropzone |
+| `capacity` | Number | Maximum number of elements allowed |
+| `allowHorizontal` | Boolean | Enable horizontal drop layout (default: vertical) |
+| `initialElements` | Array | Pre-populate dropzone with elements |
+| `placeholder` | String | Text shown when empty (default: "Drop Here.") |
+| `onDrop` | Function | Callback triggered when element is dropped |
+| `onElementMove` | Function | Callback triggered when element moves between dropzones |
 
-    /**
-    * Function to add event
-    * @param {String} event - name of event, supported events are 'change', 'flush',
-    * 'removeElement', 'updateElement'
-    * @param {Function} cb - function gets called upon event trigger
-    * @param {Object} newState - new state
-    * @returns {Function} - instance of attached function
-    */
-    const cb = state.addEventListener('change', (newState) => {
-      console.log('new state', newState);
-    });
+**onDrop Example:**
 
-    /**
-    * Function to remove event
-    * @param {String} event - name of event, supported events are 'change', 'flush','removeElement', 'updateElement'
-    * @param {Function} oldEventInstance - instance of previously attached event
-    */
-    state.removeEventListener('change', cb);
-    ```
+```javascript
+_onDrop = (data, cb, { dropIndex, currentElements }) => {
+  // Customize element data before adding
+  const name = window.prompt('Enter field name');
+  const id = window.prompt('Enter field ID');
 
+  cb({
+    ...data,
+    name: name || data.name,
+    id: id || data.id
+  });
+}
 
-## Thanks ##
-Please feel free to raise PR for any new feature or bug (if you find any).
+<Dropzone
+  id="d1"
+  capacity={4}
+  initialElements={[]}
+  placeholder="Drop Here"
+  onDrop={this._onDrop}
+  {...dropzoneProps}
+/>
+```
+
+**Advanced: Manual State Updates**
+
+Use `dangerouslySetElements` for direct state manipulation:
+
+```javascript
+onSomeAction = () => {
+  const current = this.currentDropzone.current;
+  
+  // Option 1: Reset with new elements
+  current && current.dangerouslySetElements([element1, element2]);
+  
+  // Option 2: Transform current elements
+  current && current.dangerouslySetElements((currentElements) => 
+    currentElements.map(doSomeTweaks)
+  );
+}
+
+<Dropzone ref={this.currentDropzone} {...requiredProps} />
+```
+
+#### `<Canvas>`
+
+Top-level dropzone component representing the main work area. This is an extended `Dropzone` with predefined properties.
+
+#### `<Trash>`
+
+Delete component for removing elements from the canvas.
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `onBeforeTrash` | Function | Callback before element is deleted (return `false` to cancel) |
+| `onAfterTrash` | Function | Callback after element is deleted |
+
+**Example:**
+
+```javascript
+_onBeforeTrash = (elementToBeTrashed) => {
+  // Return false to prevent deletion
+  return window.confirm('Are you sure you want to delete this?');
+}
+
+_onAfterTrash = () => {
+  console.log('Element deleted. New state:', state.getState());
+}
+
+<Trash 
+  onBeforeTrash={this._onBeforeTrash} 
+  onAfterTrash={this._onAfterTrash} 
+/>
+```
+
+#### `<Preview>`
+
+Renders the final output without editing capabilities.
+
+**Basic Usage:**
+
+```javascript
+<Preview />
+```
+
+**Custom Layout:**
+
+```javascript
+<Preview>
+  {({ children }) => (
+    <div className="custom-preview-wrapper">
+      <h2>Preview</h2>
+      {children}
+    </div>
+  )}
+</Preview>
+```
+
+### State Management
+
+The `state` object provides methods to interact with the canvas state.
+
+```javascript
+import { state } from 'react-page-maker';
+```
+
+#### Methods
+
+##### `getState()`
+
+Returns the current state of the canvas.
+
+```javascript
+const currentState = state.getState();
+```
+
+##### `getStorableState()`
+
+Returns a serializable version of the state that can be stored on the server.
+
+```javascript
+const storableState = state.getStorableState();
+const jsonString = JSON.stringify(storableState);
+// Save jsonString to database
+```
+
+##### `clearState(cb)`
+
+Clears the canvas and resets state.
+
+```javascript
+state.clearState(() => {
+  console.log('Canvas cleared successfully');
+});
+```
+
+##### `getElementParent(dropzoneID, parentID)`
+
+Returns the parent layout element.
+
+```javascript
+const parent = state.getElementParent(dropzoneID, parentID);
+```
+
+##### `getElement(elementID, dropzoneID, parentID)`
+
+Returns details of a specific element.
+
+```javascript
+const element = state.getElement(elementID, dropzoneID, parentID);
+```
+
+##### `removeElement(elementID, dropzoneID, parentID, cb)`
+
+Removes an element from the tree.
+
+```javascript
+state.removeElement(elementID, dropzoneID, parentID, () => {
+  console.log('Element removed');
+});
+```
+
+##### `updateElement(elementID, dropzoneID, parentID, newData, cb)`
+
+Updates element properties (`name`, `type`, `payload`).
+
+```javascript
+state.updateElement(
+  elementID, 
+  dropzoneID, 
+  parentID, 
+  { name: 'New Name', payload: { custom: 'data' } },
+  () => {
+    console.log('Element updated');
+  }
+);
+```
+
+##### `addEventListener(event, callback)`
+
+Subscribes to state changes. Supported events: `'change'`, `'flush'`, `'removeElement'`, `'updateElement'`.
+
+```javascript
+const unsubscribe = state.addEventListener('change', (newState) => {
+  console.log('State changed:', newState);
+});
+```
+
+##### `removeEventListener(event, callback)`
+
+Unsubscribes from state changes.
+
+```javascript
+state.removeEventListener('change', unsubscribe);
+```
+
+## Best Practices
+
+1. **Unique IDs**: Always ensure element and dropzone IDs are unique
+2. **Register Early**: Call `registerPaletteElements()` before rendering the palette (e.g., in constructor or `componentWillMount`)
+3. **Three Versions**: Always implement all three versions (palette, canvas, preview) for each element
+4. **Pass Props**: Always spread props to `<Draggable>` and pass `dropzoneProps` to `<Dropzone>`
+5. **State Management**: Use the state API for complex operations instead of direct manipulation
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## License
+
+ISC
+
+## Links
+
+- [NPM Package](https://www.npmjs.com/package/react-page-maker)
+- [Live Demo](https://example-react-page-make.netlify.com/)
+- [Example Repository](https://github.com/keermanish/example-react-page-maker.git)
+- [GitHub Repository](https://github.com/keermanish/react-page-maker)
